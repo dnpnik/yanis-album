@@ -89,6 +89,7 @@ function indexFromAddress() {
   return Math.max(0, photos.findIndex((photo) => "#" + photo.id === location.hash));
 }
 window.addEventListener("hashchange", () => {
+  if (location.hash === "#video") return;
   const index = indexFromAddress();
   if (index !== current) selectPhoto(index, false);
 });
@@ -114,6 +115,7 @@ document.querySelectorAll("[data-step]").forEach((button) => {
 });
 document.addEventListener("keydown", (event) => {
   if (catalog.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest("video")) return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
   selectPhoto(current + (event.key === "ArrowRight" ? 1 : -1));

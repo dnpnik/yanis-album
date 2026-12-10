@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fdf7ee">
-  <meta name="description" content="Домашний фотоальбом кота Яниса. Пять фотографий — в солнечной полосе, на стуле, на диване и среди подушек.">
+  <meta name="description" content="Домашний фотоальбом кота Яниса: фотографии и видео.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Янис — домашний фотоальбом">
@@ -33,9 +33,12 @@
   <div class="page">
     <header class="masthead">
       <div class="brand"><svg class="icon book" aria-hidden="true"><use href="#icon-book"/></svg><span>Домашний фотоальбом</span></div>
-      <button class="catalog-toggle" id="open-catalog" type="button" aria-haspopup="dialog" hidden>
-        <svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span>Все снимки</span>
-      </button>
+      <nav class="mast-actions" aria-label="Разделы альбома">
+        <a class="video-link" href="#video">Видео</a>
+        <button class="catalog-toggle" id="open-catalog" type="button" aria-haspopup="dialog" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span>Все снимки</span>
+        </button>
+      </nav>
     </header>
 
     <main class="album" aria-labelledby="album-title">
@@ -79,6 +82,16 @@
         </figcaption>
       </figure>
     </main>
+    <section class="video-section" id="video" aria-labelledby="video-title">
+      <div class="video-copy">
+        <h2 id="video-title">Янис дома</h2>
+        <p>Домашнее видео</p>
+      </div>
+      <video class="yanis-video" controls playsinline preload="none" poster="video/yanis-doma-poster.webp">
+        <source src="video/yanis-doma.mp4" type="video/mp4">
+        Ваш браузер не поддерживает воспроизведение видео. <a href="video/yanis-doma.mp4">Открыть видео</a>.
+      </video>
+    </section>
   </div>
 
   <dialog class="catalog-dialog" id="catalog" aria-labelledby="catalog-title">
