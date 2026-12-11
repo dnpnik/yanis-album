@@ -129,6 +129,129 @@ const viewerLike = addLike(viewer.querySelector("header"), null, viewer.querySel
 syncLikes();
 allButton.hidden = controls.hidden = favoritesButton.hidden = false;
 
+// The central print shows the existing cover crop of the close-up portrait.
+// Selecting it always opens the corresponding uncropped photo.
+const deck = document.querySelector(".deck");
+const front = deck.querySelector(".front");
+const coverLink = deck.querySelector(".enlarge");
+const coverLike = front.querySelector(".like");
+const slideshow = document.querySelector(".start");
+const playAll = document.querySelector(".watch");
+const sequenceControl = document.querySelector("#sequence");
+const portrait = photos.find(entry => entry.dataset.id === "portret");
+const prints = photos.filter(entry => entry !== portrait);
+prints.splice(1, 0, portrait);
+let coverIndex = 1;
+
+function updatePrint(print, photo) {
+  const img = print.querySelector("img");
+  const original = photo.querySelector("img");
+  print.dataset.id = photo.dataset.id;
+  const src = photo === portrait ? "photos/yanis-cover.webp" :
+    original.getAttribute("src").replace("-thumb.webp", ".webp");
+  if (img.getAttribute("src") !== src) img.src = src;
+  if (print === front) {
+    img.alt = original.alt;
+    coverLink.href = photo.querySelector("a").getAttribute("href");
+    coverLink.setAttribute("aria-label", "Открыть фото — " + photo.dataset.note);
+    front.querySelector(".scribble span").textContent = photo.dataset.note;
+    setLike(coverLike, photo);
+  }
+}
+
+function turn(direction) {
+  coverIndex = (coverIndex + direction + prints.length) % prints.length;
+  const at = offset => prints[(coverIndex + offset + prints.length) % prints.length];
+  updatePrint(deck.querySelector(".left"), at(-1));
+  updatePrint(deck.querySelector(".right"), at(1));
+  updatePrint(front, at(0));
+  if (direction && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    front.getAnimations().forEach(animation => animation.cancel());
+    front.animate([
+      { transform: "translateX(" + direction * 13 + "%) rotate(" + direction * 6 + "deg)", opacity: .7 },
+      { transform: "translateX(0) rotate(0)", opacity: 1 }
+    ], { duration: 360, easing: "cubic-bezier(.16,.76,.32,1)" });
+  }
+}
+
+turn(0);
+deck.querySelectorAll("[data-turn]").forEach(button => {
+  button.hidden = false;
+  button.addEventListener("click", () => turn(Number(button.dataset.turn)));
+});
+coverLike.hidden = slideshow.hidden = playAll.hidden = false;
+coverLink.addEventListener("click", event => {
+  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openEntry(prints[coverIndex], prints);
+});
+slideshow.addEventListener("click", () => {
+  const order = prints.slice(coverIndex).concat(prints.slice(0, coverIndex));
+  openEntry(order[0], order, true);
+});
+playAll.addEventListener("click", () => openEntry(clips[0], clips, true));
+
+let series = false;
+let paused = false;
+let finished = false;
+let timer;
+
+function refreshControls() {
+  clearTimeout(timer);
+  sequenceControl.hidden = !series;
+  if (!series) return;
+  const stopped = paused || finished;
+  sequenceControl.querySelector("use").setAttribute("href", stopped ? "#play" : "#pause");
+  sequenceControl.querySelector("span").textContent = finished ? "Сначала" : paused ? "Продолжить" : "Пауза";
+  if (!stopped && !image.hidden && image.complete) {
+    timer = setTimeout(advance, 4500);
+  }
+}
+
+function advance() {
+  if (!series || paused || !viewer.open) return;
+  if (current === sequence.at(-1)) {
+    finished = true;
+    refreshControls();
+  } else {
+    step(1);
+  }
+}
+
+sequenceControl.addEventListener("click", () => {
+  if (finished) {
+    paused = false;
+    step(1);
+  } else if (player.hidden) {
+    paused = !paused;
+    refreshControls();
+  } else if (player.paused) {
+    player.play().catch(() => { paused = true; refreshControls(); });
+  } else {
+    player.pause();
+  }
+});
+image.addEventListener("load", refreshControls);
+image.addEventListener("error", refreshControls);
+player.addEventListener("ended", advance);
+player.addEventListener("play", () => {
+  paused = finished = false;
+  refreshControls();
+});
+player.addEventListener("pause", () => {
+  if (!player.ended && player.paused && player.hasAttribute("src")) {
+    paused = true;
+    refreshControls();
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && series && viewer.open) {
+    paused = true;
+    player.pause();
+    refreshControls();
+  }
+});
+
 function stopVideo() {
   if (!player.hasAttribute("src")) return;
   player.pause();
@@ -140,6 +263,7 @@ function stopVideo() {
 function show(entry, autoplay) {
   stopVideo();
   current = entry;
+  finished = false;
   const isVideo = entry.classList.contains("clip");
   const url = entry.querySelector("a").getAttribute("href");
   const thumb = entry.querySelector("img");
@@ -161,14 +285,19 @@ function show(entry, autoplay) {
     image.src = url;
   }
   if (!viewer.open) viewer.showModal();
+  refreshControls();
   if (isVideo && autoplay) {
     // When autoplay is disabled, leave the standard play control available.
-    player.play().catch(() => {});
+    player.play().catch(() => {
+      if (current === entry && player.paused) { paused = true; refreshControls(); }
+    });
   }
 }
 
-function openEntry(entry) {
-  sequence = collection.open && onlySaved ? savedEntries() : (clips.includes(entry) ? clips : photos);
+function openEntry(entry, order, auto = false) {
+  series = auto;
+  paused = false;
+  sequence = order || (collection.open && onlySaved ? savedEntries() : (clips.includes(entry) ? clips : photos));
   const hash = "#" + entry.dataset.id;
   try {
     history.pushState({ album: true }, "", hash);
@@ -197,6 +326,7 @@ function route() {
     return;
   }
   if (viewer.open && match === current) return;
+  series = false;
   sequence = clips.includes(match) ? clips : photos;
   show(match, false);
 }
@@ -216,6 +346,8 @@ viewer.addEventListener("cancel", event => {
   dismiss();
 });
 viewer.addEventListener("close", () => {
+  series = false;
+  refreshControls();
   stopVideo();
   image.removeAttribute("src");
   if (collection.open && onlySaved) {
@@ -260,23 +392,31 @@ document.addEventListener("keydown", event => {
   } else if (!collection.open) {
     event.preventDefault();
     const index = photos.indexOf(event.target.closest(".entry"));
-    if (index < 0) moveStrip(direction);
-    else photos[(index + direction + photos.length) % photos.length].querySelector(".open").focus();
+    if (index >= 0) photos[(index + direction + photos.length) % photos.length].querySelector(".open").focus();
+    else if (deck.getBoundingClientRect().bottom > 40) turn(direction);
+    else moveStrip(direction);
   }
 });
 
-let start = null;
-image.addEventListener("touchstart", event => {
-  start = event.touches.length === 1 ? event.touches[0] : null;
-}, { passive: true });
-image.addEventListener("touchend", event => {
-  if (!start) return;
-  const end = event.changedTouches[0];
-  const dx = end.clientX - start.clientX;
-  const dy = end.clientY - start.clientY;
-  start = null;
-  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
-}, { passive: true });
+function enableSwipe(surface, move) {
+  let start;
+  surface.addEventListener("touchstart", event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  surface.addEventListener("touchcancel", () => { start = null; });
+  surface.addEventListener("touchend", event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (event.cancelable) event.preventDefault();
+    move(dx < 0 ? 1 : -1);
+  }, { passive: false });
+}
+enableSwipe(image, step);
+enableSwipe(deck, turn);
 
 window.addEventListener("hashchange", route);
 route();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5e2ce">
+  <meta name="theme-color" content="#fae6cd">
   <meta name="description" content="Домашний фотоальбом кота Яниса: фотографии и видео.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
@@ -14,8 +14,9 @@
   <title>Янис — домашний фотоальбом</title>
   <link rel="icon" href="photos/yanis-mark.png" type="image/png">
   <link rel="preload" href="fonts/cormorant-garamond-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="album.css?v=3">
-  <script src="album.js?v=3" defer></script>
+  <link rel="preload" href="fonts/MarckScript-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="album.css?v=4">
+  <script src="album.js?v=4" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -31,6 +32,8 @@
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.6a1.2 1.2 0 0 1 1.84-1L21 11a1.2 1.2 0 0 1 0 2L8.84 20.4a1.2 1.2 0 0 1-1.84-1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="spark" viewBox="0 0 68 78"><path d="M48 4l16 27M18 27l22 20M3 64l29 8"/></symbol>
   </svg>
 
   <header class="cover">
@@ -49,17 +52,34 @@
       <h1>Янис<svg class="note" viewBox="0 0 56 65" aria-hidden="true">
         <path d="M21 59C14 47-3 17 7 11 15 6 22 17 25 26 31 12 41 2 49 5 62 12 39 42 21 59Z"/>
       </svg></h1>
-      <p>Маленькие истории <br>большого кота.</p>
-      <a class="start" href="#photos">Смотреть альбом <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p>Маленькие истории <br>большого <span>кота.<svg viewBox="0 0 124 31" aria-hidden="true">
+        <path d="M4 23Q44 10 88 4L38 27Q81 13 119 11"/>
+      </svg></span></p>
+      <button class="start" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Смотреть слайд-шоу</button>
     </div>
-    <div class="portrait">
-      <img src="photos/yanis-cover.webp" srcset="photos/yanis-cover-small.webp 1104w, photos/yanis-cover.webp 1942w"
-        sizes="(max-width: 720px) 186vw, 100vw" width="1942" height="809"
-        fetchpriority="high" alt="Зеленоглазый Янис с большими ушами смотрит прямо в камеру.">
-      <svg class="rays" viewBox="0 0 60 86" aria-hidden="true">
-        <path d="M36 5 54 26M10 34l29 16M3 77l31 2"/>
-      </svg>
+
+    <div class="deck" role="group" aria-label="Снимки на обложке">
+      <button class="print left" data-turn="-1" tabindex="-1" aria-label="Предыдущий кадр">
+        <img src="photos/solntse-new.webp" alt="">
+      </button>
+      <button class="print right" data-turn="1" tabindex="-1" aria-label="Следующий кадр">
+        <img src="photos/podushka-new.webp" alt="">
+      </button>
+      <div class="print front" data-id="portret">
+        <a href="photos/portret-full.webp" class="enlarge" aria-label="Открыть портрет Яниса">
+          <img src="photos/yanis-cover.webp" alt="Янис с большими ушами смотрит прямо в камеру." fetchpriority="high">
+        </a>
+        <div class="scribble">
+          <span aria-live="polite" aria-atomic="true">Это я, Янис</span>
+          <button type="button" class="like" aria-pressed="false" aria-label="В избранное — Взгляд в камеру" hidden>
+            <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 28C5 21 2 6 6 4c4-2 7 3 8 8C20 2 29-1 28 7c-.8 6-10 14-18 21Z"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="round turn-left" data-turn="-1" aria-label="Предыдущее фото на обложке" hidden><svg class="icon prev" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button type="button" class="round turn-right" data-turn="1" aria-label="Следующее фото на обложке" hidden><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
     </div>
+    <svg class="icon rays" aria-hidden="true"><use href="#spark"/></svg>
   </header>
 
   <main>
@@ -73,72 +93,72 @@
         </div>
       </div>
       <ul class="strip" aria-label="Фотографии Яниса">
-        <li class="entry" data-id="solntse" data-title="В солнечной полосе">
+        <li class="entry" data-id="solntse" data-note="Поймал солнце" data-title="В солнечной полосе">
           <a class="open" href="photos/solntse-new-full.webp" aria-label="В солнечной полосе, анфас">
             <img class="frame" src="photos/solntse-new-thumb.webp" srcset="photos/solntse-new-thumb.webp 360w, photos/solntse-new.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Полосатый Янис сидит лицом к камере на освещённом солнцем полу. Кончик хвоста лежит перед лапами.">
           </a>
         </li>
-        <li class="entry" data-id="na-podushke" data-title="Щекой на подушке">
+        <li class="entry" data-id="na-podushke" data-note="Ещё пять минут" data-title="Щекой на подушке">
           <a class="open" href="photos/podushka-new-full.webp" aria-label="Щекой на подушке, крупный план">
             <img class="frame" src="photos/podushka-new-thumb.webp" srcset="photos/podushka-new-thumb.webp 360w, photos/podushka-new.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Морда Яниса крупным планом. Кот положил щёку на розовую подушку и прищурил глаза.">
           </a>
         </li>
-        <li class="entry" data-id="poloski" data-title="Портрет Яниса">
+        <li class="entry" data-id="poloski" data-note="Вижу тебя!" data-title="Портрет Яниса">
           <a class="open" href="photos/poloski-full.webp" aria-label="Портрет Яниса, на спинке дивана">
             <img class="frame" src="photos/poloski-thumb.webp" srcset="photos/poloski-thumb.webp 360w, photos/poloski.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис с большими ушами сидит на полосатой спинке дивана и смотрит в камеру.">
           </a>
         </li>
-        <li class="entry" data-id="v-kresle" data-title="Устроился поудобнее">
+        <li class="entry" data-id="v-kresle" data-note="Хорошо сижу" data-title="Устроился поудобнее">
           <a class="open" href="photos/v-kresle-full.webp" aria-label="Устроился поудобнее, в кресле">
             <img class="frame" src="photos/v-kresle-thumb.webp" srcset="photos/v-kresle-thumb.webp 360w, photos/v-kresle.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис лежит на спине среди подушек в мягком кресле.">
           </a>
         </li>
-        <li class="entry" data-id="na-divane" data-title="На сером диване">
+        <li class="entry" data-id="na-divane" data-note="Диван занят" data-title="На сером диване">
           <a class="open" href="photos/divan-new-full.webp" aria-label="На сером диване, вполоборота">
             <img class="frame" src="photos/divan-new-thumb.webp" srcset="photos/divan-new-thumb.webp 360w, photos/divan-new.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис полулежит боком у большой бежевой подушки на сером диване, вытянув задние лапы и повернув морду к камере.">
           </a>
         </li>
-        <li class="entry" data-id="na-stule" data-title="Взгляд со стула">
+        <li class="entry" data-id="na-stule" data-note="Звали?" data-title="Взгляд со стула">
           <a class="open" href="photos/stul-new-full.webp" aria-label="Взгляд со стула, вид сверху">
             <img class="frame" src="photos/stul-new-thumb.webp" srcset="photos/stul-new-thumb.webp 360w, photos/stul-new.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис лежит поперёк мягкого стула и поднимает голову к камере. Со спины видны полосы на лапах и длинный хвост." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="ugolok" data-title="Уютный уголок">
+        <li class="entry" data-id="ugolok" data-note="Мой тайник" data-title="Уютный уголок">
           <a class="open" href="photos/ugolok-full.webp" aria-label="Уютный уголок, дома">
             <img class="frame" src="photos/ugolok-thumb.webp" srcset="photos/ugolok-thumb.webp 360w, photos/ugolok.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис устроился в уютном светлом уголке и смотрит в камеру." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="portret" data-title="Взгляд в камеру">
+        <li class="entry" data-id="portret" data-note="Это я, Янис" data-title="Взгляд в камеру">
           <a class="open" href="photos/portret-full.webp" aria-label="Взгляд в камеру, крупный план">
             <img class="frame" src="photos/portret-thumb.webp" srcset="photos/portret-thumb.webp 360w, photos/portret.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Крупный портрет Яниса с зелёными глазами и большими ушами." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="sredi-podushek" data-title="Среди подушек">
+        <li class="entry" data-id="sredi-podushek" data-note="Всё, я сплю" data-title="Среди подушек">
           <a class="open" href="photos/son-new-full.webp" aria-label="Среди подушек, общий план">
             <img class="frame" src="photos/son-new-thumb.webp" srcset="photos/son-new-thumb.webp 360w, photos/son-new.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис свернулся среди светлых подушек, положив подбородок на розовую." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="zerkalo" data-title="Знакомство в зеркале">
+        <li class="entry" data-id="zerkalo" data-note="Ты кто такой?" data-title="Знакомство в зеркале">
           <a class="open" href="photos/zerkalo-full.webp" aria-label="Знакомство в зеркале, у окна">
             <img class="frame" src="photos/zerkalo-thumb.webp" srcset="photos/zerkalo-thumb.webp 360w, photos/zerkalo.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис сидит у окна и смотрит на своё отражение в зеркале." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="divan2" data-title="Во весь рост">
+        <li class="entry" data-id="divan2" data-note="Во весь рост" data-title="Во весь рост">
           <a class="open" href="photos/divan2-full.webp" aria-label="Во весь рост, на диване">
             <img class="frame" src="photos/divan2-thumb.webp" srcset="photos/divan2-thumb.webp 360w, photos/divan2.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис вытянул длинные лапы и отдыхает на сером диване." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="kovrik" data-title="Минутка отдыха">
+        <li class="entry" data-id="kovrik" data-note="После обеда" data-title="Минутка отдыха">
           <a class="open" href="photos/kovrik-full.webp" aria-label="Минутка отдыха, на коврике">
             <img class="frame" src="photos/kovrik-thumb.webp" srcset="photos/kovrik-thumb.webp 360w, photos/kovrik.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис лежит на мягком сером коврике, свернувшись клубком." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="kreslo" data-title="На мягком кресле">
+        <li class="entry" data-id="kreslo" data-note="Потягушки" data-title="На мягком кресле">
           <a class="open" href="photos/kreslo-full.webp" aria-label="На мягком кресле, вид сверху">
             <img class="frame" src="photos/kreslo-thumb.webp" srcset="photos/kreslo-thumb.webp 360w, photos/kreslo.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис тянется вперёд на круглом мягком кресле." loading="lazy">
           </a>
         </li>
-        <li class="entry" data-id="vanna" data-title="Укромное место">
+        <li class="entry" data-id="vanna" data-note="Меня здесь нет" data-title="Укромное место">
           <a class="open" href="photos/vanna-full.webp" aria-label="Укромное место, у ванны">
             <img class="frame" src="photos/vanna-thumb.webp" srcset="photos/vanna-thumb.webp 360w, photos/vanna.webp 960w" sizes="(max-width: 720px) 40vw, (max-width: 1000px) 23vw, 18vw" alt="Янис спрятался в уголке за ванной." loading="lazy">
           </a>
@@ -148,7 +168,8 @@
 
     <section class="section movies" id="video" aria-labelledby="video-title">
       <div class="section-heading">
-        <h2 id="video-title">Видео <sup>7</sup></h2>
+        <h2 id="video-title">Видео <sup>7</sup><svg class="icon rays" aria-hidden="true"><use href="#spark"/></svg></h2>
+        <button class="watch" type="button" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Смотреть подряд</button>
       </div>
       <ul class="video-grid">
         <li class="entry clip" data-id="video-lapa" data-title="Дай лапу">
@@ -239,6 +260,7 @@
     <div class="viewer-layout">
       <header>
         <span class="counter"></span>
+        <button id="sequence" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span>Пауза</span></button>
         <button type="button" class="round" data-close aria-label="Закрыть просмотр" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
       </header>
       <div class="canvas">
