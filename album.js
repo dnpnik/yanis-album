@@ -14,6 +14,7 @@ const catalogGrid = document.querySelector("#catalog-grid");
 const viewer = document.querySelector("#viewer");
 const fullPhoto = document.querySelector("#full-photo");
 const openCatalog = document.querySelector("#open-catalog");
+const openGallery = document.querySelector("#open-gallery");
 const stageTitle = document.querySelector("#stage-title");
 const stageCount = document.querySelector("#stage-count");
 const viewerTitle = document.querySelector("#viewer-title");
@@ -89,15 +90,17 @@ function indexFromAddress() {
   return Math.max(0, photos.findIndex((photo) => "#" + photo.id === location.hash));
 }
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#video") return;
+  if (location.hash === "#video" || location.hash === "#top") return;
   const index = indexFromAddress();
   if (index !== current) selectPhoto(index, false);
 });
 
-openCatalog.addEventListener("click", () => {
-  catalog.showModal();
-  catalogGrid.children[current].focus({ preventScroll: true });
-});
+for (const button of [openCatalog, openGallery]) {
+  button.addEventListener("click", () => {
+    catalog.showModal();
+    catalogGrid.children[current].focus({ preventScroll: true });
+  });
+}
 openPhoto.addEventListener("click", (event) => {
   if (!isPlainClick(event)) return;
   event.preventDefault();
@@ -144,4 +147,5 @@ enableSwipe(document.querySelector(".viewer-canvas"));
 selectPhoto(indexFromAddress(), false);
 openPhoto.setAttribute("aria-haspopup", "dialog");
 openCatalog.hidden = false;
+openGallery.hidden = false;
 document.querySelector("#stage-arrows").hidden = false;

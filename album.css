@@ -251,3 +251,121 @@ dialog::backdrop { background: rgb(26 18 12 / 65%); }
   .photo-title { font-size: 1.14rem; }
   .caption .arrows { gap: .2rem; }
 }
+
+/* Photo album and video gallery */
+:root {
+  --paper: #fff;
+  --ink: #173c20;
+  --accent: #a2492f;
+}
+.masthead { border-color: var(--accent); }
+.brand { font: 500 clamp(2rem, 3vw, 3rem)/1 var(--serif); letter-spacing: -.04em; }
+.catalog-toggle, .video-link {
+  font: 400 clamp(1rem, 1.65vw, 1.4rem)/1 var(--sans);
+}
+.album {
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1fr);
+  grid-template-areas: "intro stage" "strip strip";
+  align-items: center;
+  row-gap: 1.5rem;
+  padding-bottom: clamp(3rem, 6vw, 6rem);
+}
+.editorial { display: contents; }
+.intro { grid-area: intro; }
+.intro h1 { font-size: clamp(7rem, 17.4vw, 17.5rem); letter-spacing: -.065em; }
+.intro p {
+  max-width: 32rem;
+  margin-top: clamp(1.7rem, 3vw, 3rem);
+  font-size: clamp(1.35rem, 2.8vw, 2.9rem);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.gallery-button {
+  margin-top: clamp(1.8rem, 4vw, 4rem);
+  padding: .9rem 1.55rem;
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid var(--ink);
+  border-radius: .25rem;
+  font: 400 clamp(1rem, 1.5vw, 1.35rem)/1.2 var(--sans);
+  min-height: 3rem;
+}
+.gallery-button:hover { background: #315a38; }
+.stage { grid-area: stage; max-width: none; }
+.mount img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.23;
+  object-fit: contain;
+  border-radius: clamp(1.6rem, 3vw, 3rem) clamp(1.6rem, 3vw, 3rem) 0 0;
+  background: #e4e6df;
+}
+.caption { margin-top: .75rem; }
+.caption-text { gap: 1rem; }
+.counter { font-size: .86rem; }
+.photo-title { font-size: clamp(1.25rem, 2vw, 2rem); }
+.round { color: var(--ink); }
+.caption .round { border-color: transparent; border-radius: 0; }
+.caption .round:hover { color: var(--accent); background: transparent; }
+.filmstrip {
+  grid-area: strip;
+  display: flex;
+  gap: .75rem;
+  overflow-x: auto;
+  padding: .4rem .3rem .85rem;
+  margin-top: 0;
+  border-top: 1px solid var(--accent);
+  scroll-snap-type: x proximity;
+  scrollbar-color: #9aa898 #fff;
+  scrollbar-width: thin;
+}
+.thumb { flex: 0 0 clamp(8.5rem, 15vw, 15rem); scroll-snap-align: start; }
+.thumb img { aspect-ratio: 1.5; object-fit: cover; object-position: center 22%; }
+.catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.catalog-item img { aspect-ratio: 1.15; object-fit: cover; }
+.video-section {
+  display: block;
+  border-color: var(--ink);
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+.video-copy h2 { font-size: clamp(3.5rem, 6.5vw, 6.5rem); }
+.video-copy p { margin-top: 1rem; font-size: clamp(1.05rem, 2vw, 1.65rem); }
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 3vw, 3.5rem) 1.4rem;
+  margin-top: clamp(2rem, 3.5vw, 3.5rem);
+}
+.video-grid figure { min-width: 0; }
+.video-grid video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: #202c20;
+  object-fit: contain;
+}
+.video-grid figcaption {
+  margin-top: .8rem;
+  font: 500 clamp(1.5rem, 2.4vw, 2.3rem)/1.05 var(--serif);
+}
+@media (max-width: 760px) {
+  .brand { font-size: 2rem; }
+  .catalog-toggle, .video-link { font-size: 1rem; }
+  .album { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "stage" "strip"; row-gap: 1.25rem; }
+  .intro h1 { font-size: clamp(6.7rem, 24vw, 9.5rem); }
+  .intro p { font-size: clamp(1.5rem, 6vw, 2rem); margin-top: 1rem; }
+  .gallery-button { margin-top: 1.25rem; }
+  .stage { margin-block-start: 0; }
+  .mount img { aspect-ratio: 1.1; }
+  .filmstrip { margin-top: 0; padding-top: .65rem; }
+  .thumb { flex-basis: 8rem; }
+  .thumb img { aspect-ratio: 1.25; }
+  .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem .8rem; }
+  .video-grid figcaption { font-size: 1.5rem; }
+}
+@media (max-width: 359px) {
+  .masthead { gap: .35rem; }
+  .brand { font-size: 1.75rem; }
+  .catalog-toggle, .video-link { font-size: .95rem; }
+}
