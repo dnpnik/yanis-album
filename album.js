@@ -4,7 +4,7 @@ const thumbs = Array.from(document.querySelectorAll(".thumb"));
 const photos = thumbs.map((thumb) => ({
   ...thumb.dataset,
   full: thumb.getAttribute("href"),
-  preview: "photos/" + thumb.dataset.id + ".webp",
+  preview: thumb.dataset.preview || "photos/" + thumb.dataset.id + ".webp",
   thumbnail: thumb.querySelector("img").getAttribute("src"),
 }));
 const stage = document.querySelector("#stage-photo");
